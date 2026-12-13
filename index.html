@@ -1,0 +1,2741 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <meta name="description" content="Gestão Próspera - Sistema de gestão e controle financeiro">
+  <title>Gestão Próspera</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    /* ========== TEMAS ========== */
+    :root {
+      --bg-primary: #191919;
+      --bg-secondary: #131112;
+      --bg-card: #1e1b1a;
+      --text-primary: #f0ebe6;
+      --text-secondary: #cbb9a8;
+      --border-color: #443733;
+      --accent: #DCC5A0;
+      --accent-hover: #c9b08b;
+      --taupe: #988575;
+      --danger: #e74c3c;
+      --success: #2ecc71;
+      --warning: #f39c12;
+      --shadow: 0 10px 25px rgba(0,0,0,0.5);
+      --shadow-light: 0 4px 10px rgba(0,0,0,0.3);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      --sidebar-width: 260px;
+    }
+
+    body.light-theme {
+      --bg-primary: #f5f1ec;
+      --bg-secondary: #e8e0d7;
+      --bg-card: #ffffff;
+      --text-primary: #2d2a27;
+      --text-secondary: #6b5f56;
+      --border-color: #d6c9bc;
+      --accent: #8b7355;
+      --accent-hover: #6b5a45;
+      --taupe: #7a6a5a;
+      --danger: #c0392b;
+      --success: #27ae60;
+      --warning: #e67e22;
+      --shadow: 0 10px 25px rgba(0,0,0,0.1);
+      --shadow-light: 0 4px 10px rgba(0,0,0,0.08);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      transition: var(--transition);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ========== ACESSIBILIDADE ========== */
+    .skip-link {
+      position: absolute;
+      top: -100px;
+      left: 10px;
+      background: var(--accent);
+      color: #191919;
+      padding: 0.8rem 1.5rem;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      z-index: 999;
+      text-decoration: none;
+      transition: top 0.3s;
+    }
+    .skip-link:focus { top: 10px; }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    .toggle-password:focus-visible,
+    .theme-toggle-login:focus-visible,
+    .theme-toggle:focus-visible,
+    .hamburger:focus-visible,
+    .nav-item:focus-visible,
+    .day:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+
+    .field-error {
+      display: block;
+      color: var(--danger);
+      font-size: 0.8rem;
+      margin-top: 0.3rem;
+      min-height: 1.2em;
+    }
+
+    .login-error {
+      display: none;
+      background: rgba(231, 76, 60, 0.15);
+      border: 1px solid var(--danger);
+      border-radius: var(--radius-sm);
+      padding: 0.7rem 1rem;
+      color: var(--danger);
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+      font-weight: 600;
+    }
+    .login-error.show { display: block; }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    @media (forced-colors: active) {
+      .btn-login, .input-icon input { border: 2px solid ButtonText; }
+    }
+
+    /* ========== TELA DE LOGIN ========== */
+    #login-screen {
+      display: flex;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    .login-left {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 3rem;
+      background: var(--bg-secondary);
+      position: relative;
+      border-right: 1px solid var(--border-color);
+    }
+
+    .login-left .brand {
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: -0.5px;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    .login-left .brand i { margin-right: 8px; }
+
+    .login-left .slogan {
+      color: var(--text-secondary);
+      font-size: 1.1rem;
+      margin-bottom: 3rem;
+      text-align: center;
+    }
+
+    .highlights {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      max-width: 340px;
+      width: 100%;
+    }
+
+    .highlight-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      background: var(--bg-card);
+      padding: 1rem 1.2rem;
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-light);
+      border: 1px solid var(--border-color);
+    }
+
+    .highlight-item i {
+      font-size: 1.8rem;
+      color: var(--accent);
+      width: 2.2rem;
+      text-align: center;
+    }
+
+    .highlight-item span {
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    .login-right {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem;
+      background: var(--bg-primary);
+    }
+
+    .login-card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      padding: 2.5rem;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border-color);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .login-card h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+    }
+
+    .login-card > p {
+      color: var(--text-secondary);
+      margin-bottom: 2rem;
+      font-size: 0.95rem;
+    }
+
+    .login-card form {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .input-group {
+      margin-bottom: 1.2rem;
+      position: relative;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.4rem;
+      font-weight: 500;
+    }
+
+    .input-icon { position: relative; }
+
+    .input-icon > i {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--taupe);
+      font-size: 1rem;
+    }
+
+    .input-icon input {
+      width: 100%;
+      padding: 0.9rem 1rem 0.9rem 2.8rem;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-size: 1rem;
+      transition: var(--transition);
+      outline: none;
+    }
+
+    .input-icon input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(220, 197, 160, 0.25);
+    }
+
+    .input-icon input[aria-invalid="true"] {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.2);
+    }
+
+    .password-wrapper { position: relative; }
+
+    .toggle-password {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--taupe);
+      cursor: pointer;
+      font-size: 1.1rem;
+      min-width: 44px;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+    }
+
+    .toggle-password:hover {
+      background: var(--bg-primary);
+      color: var(--accent);
+    }
+
+    .capslock-warning {
+      display: none;
+      color: #ffb347;
+      font-size: 0.8rem;
+      margin-top: 0.3rem;
+      font-weight: 600;
+    }
+    body.light-theme .capslock-warning { color: #b35c00; }
+    .capslock-warning.show { display: block; }
+
+    .btn-login {
+      width: 100%;
+      padding: 0.9rem;
+      background: var(--accent);
+      color: #191919;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+      margin-top: auto;
+      margin-bottom: 1.5rem;
+    }
+
+    .btn-login:hover {
+      background: var(--accent-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(220, 197, 160, 0.3);
+    }
+
+    .theme-toggle-login {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 100;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 50%;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--accent);
+      font-size: 1.2rem;
+      box-shadow: var(--shadow-light);
+      transition: var(--transition);
+    }
+
+    .theme-toggle-login:hover { background: var(--bg-secondary); }
+
+    .login-footer {
+      position: static;
+      width: 100%;
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 0.75rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border-color);
+      line-height: 1.6;
+      margin-top: auto;
+    }
+
+    body.light-theme .login-footer { color: #5a4f47; }
+
+    .login-footer a {
+      color: var(--accent);
+      text-decoration: underline;
+      display: inline-block;
+      padding: 2px;
+      min-height: 24px;
+    }
+
+    .login-footer a:hover { color: var(--accent-hover); }
+
+    @media (max-width: 900px) {
+      #login-screen { flex-direction: column; }
+      .login-left { display: none; }
+      .login-right { min-height: 100vh; padding: 1.5rem; }
+      .login-card { padding: 2rem 1.5rem; }
+      .login-card .mobile-brand {
+        display: block;
+        text-align: center;
+        font-size: 1.8rem;
+        font-weight: 800;
+        color: var(--accent);
+        margin-bottom: 0.5rem;
+      }
+      .login-footer { margin-top: 1.5rem; }
+    }
+
+    @media (min-width: 901px) {
+      .login-card .mobile-brand { display: none; }
+    }
+
+    /* ========== SISTEMA ========== */
+    #app-screen { display: none; min-height: 100vh; }
+    #app-screen.active { display: block; }
+
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.8rem 1.5rem;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(12px);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .hamburger {
+      background: none;
+      border: none;
+      color: var(--text-primary);
+      font-size: 1.5rem;
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 8px;
+      transition: var(--transition);
+    }
+
+    .hamburger:hover { background: var(--bg-card); }
+
+    .app-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .theme-toggle {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--accent);
+      font-size: 1.1rem;
+      transition: var(--transition);
+    }
+
+    .theme-toggle:hover { background: var(--bg-primary); }
+
+    .btn-logout {
+      background: transparent;
+      border: 1px solid var(--border-color);
+      color: var(--danger);
+      border-radius: var(--radius-sm);
+      padding: 0.5rem 1rem;
+      cursor: pointer;
+      font-weight: 600;
+      transition: var(--transition);
+      font-size: 0.85rem;
+    }
+
+    .btn-logout:hover { background: var(--danger); color: #fff; }
+
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: var(--sidebar-width);
+      height: 100vh;
+      background: var(--bg-secondary);
+      border-right: 1px solid var(--border-color);
+      z-index: 100;
+      transform: translateX(-100%);
+      transition: transform 0.3s ease;
+      overflow-y: auto;
+      padding: 1.5rem 1rem;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar.open { transform: translateX(0); }
+
+    .sidebar .close-sidebar {
+      align-self: flex-end;
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 1.5rem;
+      cursor: pointer;
+      margin-bottom: 1rem;
+      padding: 4px;
+      min-width: 44px;
+      min-height: 44px;
+    }
+
+    .sidebar .brand-side {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 2rem;
+      padding-left: 0.5rem;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: var(--transition);
+      margin-bottom: 0.2rem;
+      cursor: pointer;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+
+    .nav-item:hover { background: var(--bg-card); color: var(--text-primary); }
+    .nav-item.active { background: var(--accent); color: #191919; font-weight: 700; }
+    .nav-item i { width: 1.4rem; text-align: center; font-size: 1.1rem; }
+
+    .sidebar-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      z-index: 90;
+      display: none;
+    }
+
+    .sidebar-overlay.active { display: block; }
+
+    .main-content {
+      padding: 1.5rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .page-section { display: none; }
+    .page-section.active { display: block; }
+
+    .page-title {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .page-title i { color: var(--accent); }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      padding: 1.2rem 1.5rem;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-light);
+      transition: var(--transition);
+    }
+
+    .stat-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+
+    .stat-card .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 0.4rem;
+    }
+
+    .stat-card .stat-value {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .stat-card .stat-value.negative { color: var(--danger); }
+    .stat-card .stat-value.positive { color: var(--success); }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .chart-card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-light);
+    }
+
+    .chart-card h3 {
+      font-size: 1rem;
+      margin-bottom: 1rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .chart-card canvas { max-height: 240px; width: 100% !important; }
+
+    .calendar-container {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-light);
+    }
+
+    .calendar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .calendar-header h3 { color: var(--accent); font-size: 1.2rem; }
+
+    .calendar-nav { display: flex; gap: 0.5rem; }
+
+    .calendar-nav button {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      border-radius: 8px;
+      width: 34px;
+      height: 34px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .calendar-nav button:hover { background: var(--accent); color: #191919; }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+
+    .calendar-grid .day-name {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      padding: 0.4rem 0;
+      text-transform: uppercase;
+    }
+
+    .calendar-grid .day {
+      padding: 0.6rem 0.2rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: var(--transition);
+      position: relative;
+      min-height: 38px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid transparent;
+    }
+
+    .calendar-grid .day:hover { background: var(--bg-secondary); }
+    .calendar-grid .day.today { border-color: var(--accent); font-weight: 700; }
+    .calendar-grid .day.feriado { background: var(--danger); color: #fff; font-weight: 700; }
+    .calendar-grid .day.ultimo-dia-util { background: var(--success); color: #fff; font-weight: 700; }
+    .calendar-grid .day.compromisso::after {
+      content: '•';
+      position: absolute;
+      bottom: 2px;
+      font-size: 1.2rem;
+      color: var(--accent);
+    }
+    .calendar-grid .day.empty { cursor: default; }
+    .calendar-grid .day.empty:hover { background: transparent; }
+    .calendar-grid .day.selected { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+    .form-card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-light);
+      margin-bottom: 1.5rem;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .form-group { display: flex; flex-direction: column; }
+
+    .form-group label {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.3rem;
+      font-weight: 500;
+    }
+
+    .form-group input, .form-group select {
+      padding: 0.7rem 1rem;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-size: 0.9rem;
+      outline: none;
+      transition: var(--transition);
+    }
+
+    .form-group input:focus, .form-group select:focus { border-color: var(--accent); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #191919;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0.7rem 1.5rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+      font-size: 0.9rem;
+    }
+
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0.5rem 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      font-size: 0.8rem;
+      min-width: 40px;
+      min-height: 36px;
+    }
+
+    .btn-danger:hover { opacity: 0.85; }
+
+    .table-wrapper {
+      overflow-x: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    thead { background: var(--bg-secondary); }
+
+    th {
+      padding: 0.8rem 1rem;
+      text-align: left;
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    td {
+      padding: 0.7rem 1rem;
+      border-top: 1px solid var(--border-color);
+      color: var(--text-primary);
+    }
+
+    .badge {
+      padding: 0.2rem 0.6rem;
+      border-radius: 20px;
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+
+    .badge-pago { background: var(--success); color: #fff; }
+    .badge-pendente { background: var(--warning); color: #191919; }
+    .badge-atrasado { background: var(--danger); color: #fff; }
+
+    .back-to-top {
+      position: fixed;
+      bottom: 25px;
+      right: 25px;
+      background: var(--accent);
+      color: #191919;
+      border: none;
+      border-radius: 50%;
+      width: 48px;
+      height: 48px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1.2rem;
+      box-shadow: var(--shadow);
+      z-index: 80;
+      transition: var(--transition);
+    }
+
+    .back-to-top.show { display: flex; }
+    .back-to-top:hover { transform: translateY(-3px); }
+
+    .app-footer {
+      text-align: center;
+      padding: 1.5rem 1rem;
+      color: #b8a99a;
+      font-size: 0.7rem;
+      border-top: 1px solid var(--border-color);
+      margin-top: 2rem;
+      line-height: 1.8;
+    }
+    body.light-theme .app-footer { color: #5a4f47; }
+    .app-footer a { color: var(--accent); text-decoration: underline; }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-overlay.active { display: flex; }
+
+    .modal-card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      padding: 2rem;
+      max-width: 400px;
+      width: 100%;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow);
+    }
+
+    .modal-card h3 { color: var(--accent); margin-bottom: 1rem; }
+    .modal-card p { color: var(--text-secondary); margin-bottom: 1.5rem; line-height: 1.6; }
+    .modal-actions { display: flex; gap: 1rem; justify-content: flex-end; }
+
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    @media (min-width: 1024px) {
+      .sidebar { transform: translateX(0); }
+      .sidebar .close-sidebar { display: none; }
+      .hamburger { display: none; }
+      .main-content { margin-left: var(--sidebar-width); padding: 2rem; }
+      .app-header { margin-left: 0; }
+    }
+
+    @media (max-width: 600px) {
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .stat-card .stat-value { font-size: 1.3rem; }
+      .page-title { font-size: 1.3rem; }
+      .main-content { padding: 1rem; }
+      .charts-grid { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+      .modal-actions { flex-direction: column; }
+    }
+
+    .hidden { display: none !important; }
+    .text-accent { color: var(--accent); }
+    .text-danger { color: var(--danger); }
+    .text-success { color: var(--success); }
+    .mb-1 { margin-bottom: 0.5rem; }
+    .mb-2 { margin-bottom: 1rem; }
+    .mb-3 { margin-bottom: 1.5rem; }
+    .mt-2 { margin-top: 1rem; }
+    .w-full { width: 100%; }
+
+    /* ============================================================
+       IMPRESSÃO / EXPORTAÇÃO PARA PDF
+       ============================================================ */
+    @media print {
+      :root {
+        --bg-primary: #ffffff !important;
+        --bg-secondary: #f4f4f4 !important;
+        --bg-card: #ffffff !important;
+        --text-primary: #000000 !important;
+        --text-secondary: #333333 !important;
+        --border-color: #999999 !important;
+        --accent: #000000 !important;
+        --accent-hover: #000000 !important;
+        --taupe: #444444 !important;
+        --danger: #b00020 !important;
+        --success: #1b5e20 !important;
+        --warning: #7a4f00 !important;
+        --shadow: none !important;
+        --shadow-light: none !important;
+      }
+
+      html, body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-size: 11pt;
+        line-height: 1.4;
+      }
+
+      .sidebar,
+      .sidebar-overlay,
+      .app-header,
+      .hamburger,
+      .theme-toggle,
+      .theme-toggle-login,
+      .btn-logout,
+      .back-to-top,
+      .modal-overlay,
+      .skip-link,
+      .login-left,
+      #login-screen,
+      .app-footer,
+      .login-footer,
+      .no-print {
+        display: none !important;
+      }
+
+      #app-screen {
+        display: block !important;
+        min-height: auto !important;
+      }
+
+      .main-content {
+        margin: 0 !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+
+      .page-section {
+        display: block !important;
+        page-break-inside: auto;
+        margin-bottom: 1.2cm;
+      }
+
+      .page-section:not(:last-of-type) {
+        page-break-after: always;
+      }
+
+      .page-title {
+        font-size: 16pt !important;
+        color: #000 !important;
+        border-bottom: 2px solid #000;
+        padding-bottom: 4pt;
+        margin: 0 0 12pt 0;
+        page-break-after: avoid;
+      }
+
+      .page-title i { color: #000 !important; }
+
+      h3, h4 {
+        color: #000 !important;
+        page-break-after: avoid;
+      }
+
+      .stat-card,
+      .chart-card,
+      .form-card,
+      .calendar-container,
+      .table-wrapper,
+      .modal-card {
+        background: #ffffff !important;
+        border: 1px solid #999 !important;
+        box-shadow: none !important;
+        border-radius: 4pt !important;
+        page-break-inside: avoid;
+      }
+
+      .stat-card { padding: 8pt 12pt !important; }
+      .stat-card .stat-label { color: #333 !important; }
+      .stat-card .stat-value { color: #000 !important; font-size: 14pt !important; }
+
+      .stats-grid {
+        grid-template-columns: repeat(4, 1fr) !important;
+        gap: 8pt !important;
+        page-break-inside: avoid;
+      }
+
+      .charts-grid {
+        grid-template-columns: 1fr 1fr !important;
+        gap: 12pt !important;
+        page-break-inside: avoid;
+      }
+
+      .form-row {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 8pt !important;
+      }
+
+      .btn-primary,
+      .btn-danger,
+      .btn-login {
+        background: transparent !important;
+        color: #000 !important;
+        border: 1px solid #999 !important;
+        padding: 4pt 8pt !important;
+        font-size: 9pt !important;
+        box-shadow: none !important;
+        cursor: default;
+      }
+
+      #tabelaEntradas .btn-danger,
+      #tabelaContas .btn-danger,
+      #tabelaContas .btn-primary,
+      #tabelaRecorrencias .btn-danger,
+      #tabelaDividas .btn-danger,
+      #tabelaInvestimentos .btn-danger,
+      #tabelaMetas .btn-danger,
+      #addEntrada,
+      #addConta,
+      #addRecorrencia,
+      #addDivida,
+      #addInvestimento,
+      #addMeta,
+      #addCompromisso,
+      #calcJurosCompostos,
+      #exportCSV,
+      #exportPDF,
+      #manualBackup,
+      #restoreBackup,
+      #addUser {
+        display: none !important;
+      }
+
+      .form-group input,
+      .form-group select,
+      .form-group textarea,
+      #compromissoInput {
+        background: transparent !important;
+        border: none !important;
+        border-bottom: 1px solid #999 !important;
+        border-radius: 0 !important;
+        color: #000 !important;
+        padding: 2pt 0 !important;
+        font-size: 10pt !important;
+        appearance: none;
+        -webkit-appearance: none;
+      }
+
+      .form-group label {
+        color: #333 !important;
+        font-size: 8pt !important;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      table {
+        width: 100% !important;
+        font-size: 9pt !important;
+        border-collapse: collapse !important;
+      }
+
+      thead {
+        background: #e0e0e0 !important;
+        display: table-header-group;
+      }
+
+      thead th {
+        color: #000 !important;
+        border-bottom: 1.5px solid #000 !important;
+        padding: 4pt 6pt !important;
+      }
+
+      tbody td {
+        color: #000 !important;
+        border-top: 1px solid #ccc !important;
+        padding: 4pt 6pt !important;
+      }
+
+      tbody tr { page-break-inside: avoid; }
+
+      table th:last-child,
+      table td:last-child {
+        display: none !important;
+      }
+
+      .badge {
+        border: 1px solid currentColor !important;
+        background: transparent !important;
+        color: #000 !important;
+        font-size: 8pt !important;
+        padding: 1pt 4pt !important;
+      }
+
+      .badge-pago    { color: #1b5e20 !important; }
+      .badge-pendente{ color: #7a4f00 !important; }
+      .badge-atrasado{ color: #b00020 !important; }
+
+      [role="progressbar"] {
+        background: #e0e0e0 !important;
+        border: 1px solid #999 !important;
+      }
+      [role="progressbar"] > div { background: #000 !important; }
+
+      .chart-card canvas {
+        max-height: 200pt !important;
+        width: 100% !important;
+      }
+
+      .calendar-grid .day {
+        border: 1px solid #ccc !important;
+        min-height: 28pt !important;
+        padding: 2pt !important;
+        font-size: 8pt !important;
+      }
+
+      .calendar-grid .day.feriado {
+        background: #eee !important;
+        color: #000 !important;
+        font-weight: 700 !important;
+      }
+      .calendar-grid .day.ultimo-dia-util {
+        background: #ddd !important;
+        color: #000 !important;
+        font-weight: 700 !important;
+      }
+      .calendar-grid .day.today { border: 2px solid #000 !important; }
+      .calendar-grid .day.compromisso::after { color: #000 !important; }
+
+      a { color: #000 !important; text-decoration: underline !important; }
+
+      .stat-card,
+      .chart-card,
+      .form-card,
+      .calendar-container { page-break-inside: avoid; }
+
+      #app-screen::before {
+        content: "Gestão Próspera — Relatório Financeiro";
+        display: block;
+        text-align: center;
+        font-size: 10pt;
+        color: #000;
+        border-bottom: 1px solid #000;
+        padding-bottom: 6pt;
+        margin-bottom: 12pt;
+      }
+
+      @page {
+        size: A4 portrait;
+        margin: 1.5cm 1.2cm;
+      }
+
+      #app-screen::after {
+        content: "Gerado em " attr(data-printed-at);
+        display: block;
+        text-align: center;
+        font-size: 8pt;
+        color: #666;
+        border-top: 1px solid #999;
+        padding-top: 6pt;
+        margin-top: 12pt;
+      }
+    }
+  </style>
+</head>
+<body>
+<a href="#mainContent" class="skip-link">Pular para o conteúdo principal</a>
+
+<!-- ==================== TELA DE LOGIN ==================== -->
+<div id="login-screen">
+  <button class="theme-toggle-login" id="themeToggleLogin"
+          aria-label="Alternar para tema claro"
+          aria-pressed="false"
+          title="Alternar tema claro/escuro">
+    <i class="fas fa-moon" aria-hidden="true"></i>
+  </button>
+
+  <div class="login-left">
+    <div class="brand"><i class="fas fa-chart-line" aria-hidden="true"></i> Gestão Próspera</div>
+    <p class="slogan">Controle financeiro inteligente e executivo</p>
+    <div class="highlights" role="list" aria-label="Destaques do sistema">
+      <div class="highlight-item" role="listitem">
+        <i class="fas fa-chart-pie" aria-hidden="true"></i>
+        <span>Análise completa de entradas e saídas</span>
+      </div>
+      <div class="highlight-item" role="listitem">
+        <i class="fas fa-calendar-alt" aria-hidden="true"></i>
+        <span>Calendário com feriados e compromissos</span>
+      </div>
+      <div class="highlight-item" role="listitem">
+        <i class="fas fa-shield-alt" aria-hidden="true"></i>
+        <span>Backup automático e relatórios em PDF/CSV</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="login-right">
+    <div class="login-card">
+      <div class="mobile-brand"><i class="fas fa-chart-line" aria-hidden="true"></i> Gestão Próspera</div>
+      <h1>Bem-vindo</h1>
+      <p id="loginDescription">Acesse sua conta para gerenciar suas finanças</p>
+
+      <form id="loginForm" autocomplete="off" aria-describedby="loginDescription">
+        <div class="input-group">
+          <label for="username">Usuário</label>
+          <div class="input-icon">
+            <i class="fas fa-user" aria-hidden="true"></i>
+            <input type="text" id="username" placeholder="Digite seu usuário"
+                   required autocomplete="username"
+                   aria-required="true"
+                   aria-describedby="usernameError">
+          </div>
+          <span id="usernameError" class="field-error" role="alert" aria-live="polite"></span>
+        </div>
+
+        <div class="input-group">
+          <label for="password">Senha</label>
+          <div class="input-icon password-wrapper">
+            <i class="fas fa-lock" aria-hidden="true"></i>
+            <input type="password" id="password" placeholder="Digite sua senha"
+                   required autocomplete="current-password"
+                   style="padding-right: 3.5rem;"
+                   aria-required="true"
+                   aria-describedby="capsWarning passwordError">
+            <button type="button" class="toggle-password" id="togglePassword"
+                    aria-label="Mostrar senha"
+                    aria-pressed="false"
+                    title="Mostrar/ocultar senha">
+              <i class="fas fa-eye" id="eyeIcon" aria-hidden="true"></i>
+            </button>
+          </div>
+          <div class="capslock-warning" id="capsWarning" role="alert" aria-live="assertive">
+            <i class="fas fa-exclamation-triangle" aria-hidden="true"></i> Caps Lock está ativado
+          </div>
+          <span id="passwordError" class="field-error" role="alert" aria-live="polite"></span>
+        </div>
+
+        <div id="loginError" class="login-error" role="alert" aria-live="assertive"></div>
+
+        <button type="submit" class="btn-login">Entrar</button>
+      </form>
+
+      <div class="login-footer">
+        <div style="margin-bottom: 8px;">
+          <a href="#" onclick="showPrivacyPolicy(); return false;" aria-label="Ler Política de Privacidade">Política de Privacidade</a> |
+          <a href="#" onclick="showTermsOfUse(); return false;" aria-label="Ler Termos de Uso">Termos de Uso</a>
+        </div>
+        Desenvolvedor: Cleilton Nascimento &copy; Direitos Reservados<br>
+        <a href="mailto:raventech.suporte@gmail.com" aria-label="Enviar e-mail para raventech.suporte@gmail.com">raventech.suporte@gmail.com</a> |
+        WhatsApp: <a href="https://wa.me/5588921743545" target="_blank" rel="noopener noreferrer" aria-label="Abrir WhatsApp em nova janela">(88) 92174-3545</a><br>
+        <span style="opacity: 0.7; display: inline-block; margin-top: 5px;">Versão 1.1.0</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SISTEMA ==================== -->
+<div id="app-screen">
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <aside class="sidebar" id="sidebar" aria-label="Menu principal">
+    <button class="close-sidebar" id="closeSidebar" aria-label="Fechar menu"><i class="fas fa-times" aria-hidden="true"></i></button>
+    <div class="brand-side"><i class="fas fa-chart-line" aria-hidden="true"></i> Gestão Próspera</div>
+    <a class="nav-item active" data-page="dashboard" role="button" tabindex="0"><i class="fas fa-home" aria-hidden="true"></i> Dashboard</a>
+    <a class="nav-item" data-page="analise" role="button" tabindex="0"><i class="fas fa-brain" aria-hidden="true"></i> Análise</a>
+    <a class="nav-item" data-page="entradas" role="button" tabindex="0"><i class="fas fa-money-bill-wave" aria-hidden="true"></i> Entradas</a>
+    <a class="nav-item" data-page="contas" role="button" tabindex="0"><i class="fas fa-file-invoice" aria-hidden="true"></i> Contas</a>
+    <a class="nav-item" data-page="recorrencias" role="button" tabindex="0"><i class="fas fa-sync-alt" aria-hidden="true"></i> Recorrências</a>
+    <a class="nav-item" data-page="dividas" role="button" tabindex="0"><i class="fas fa-chart-line" aria-hidden="true"></i> Dívidas</a>
+    <a class="nav-item" data-page="investimentos" role="button" tabindex="0"><i class="fas fa-chart-bar" aria-hidden="true"></i> Investimentos</a>
+    <a class="nav-item" data-page="calculadora" role="button" tabindex="0"><i class="fas fa-calculator" aria-hidden="true"></i> Calculadora</a>
+    <a class="nav-item" data-page="metas" role="button" tabindex="0"><i class="fas fa-bullseye" aria-hidden="true"></i> Metas</a>
+    <a class="nav-item" data-page="calendario" role="button" tabindex="0"><i class="fas fa-calendar-alt" aria-hidden="true"></i> Calendário</a>
+    <a class="nav-item" data-page="relatorios" role="button" tabindex="0"><i class="fas fa-file-alt" aria-hidden="true"></i> Relatórios</a>
+    <a class="nav-item" data-page="backup" role="button" tabindex="0"><i class="fas fa-save" aria-hidden="true"></i> Backup</a>
+    <a class="nav-item" data-page="novo-usuario" role="button" tabindex="0"><i class="fas fa-user-plus" aria-hidden="true"></i> Novo Usuário</a>
+  </aside>
+
+  <header class="app-header">
+    <div class="header-left">
+      <button class="hamburger" id="hamburger" aria-label="Abrir menu"><i class="fas fa-bars" aria-hidden="true"></i></button>
+      <div class="app-title"><i class="fas fa-chart-line" aria-hidden="true"></i> Gestão Próspera</div>
+    </div>
+    <div class="header-right">
+      <button class="theme-toggle" id="themeToggle" aria-label="Alternar para tema claro" aria-pressed="false">
+        <i class="fas fa-moon" aria-hidden="true"></i>
+      </button>
+      <button class="btn-logout" id="logoutBtn"><i class="fas fa-sign-out-alt" aria-hidden="true"></i> Sair</button>
+    </div>
+  </header>
+
+  <main class="main-content" id="mainContent">
+
+    <!-- Dashboard -->
+    <section class="page-section active" id="page-dashboard" aria-labelledby="title-dashboard">
+      <h2 class="page-title" id="title-dashboard"><i class="fas fa-home" aria-hidden="true"></i> Dashboard</h2>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Saldo Total</div>
+          <div class="stat-value" id="dashSaldo">R$ 0,00</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Entradas</div>
+          <div class="stat-value positive" id="dashEntradas">R$ 0,00</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Saídas</div>
+          <div class="stat-value negative" id="dashSaidas">R$ 0,00</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Lucro Líquido</div>
+          <div class="stat-value" id="dashLucro">R$ 0,00</div>
+        </div>
+      </div>
+      <div class="charts-grid">
+        <div class="chart-card">
+          <h3>Entradas vs Saídas</h3>
+          <canvas id="chartEntradasSaidas" aria-label="Gráfico de entradas versus saídas" role="img"></canvas>
+        </div>
+        <div class="chart-card">
+          <h3>Distribuição por Categoria</h3>
+          <canvas id="chartCategorias" aria-label="Gráfico de distribuição por categoria" role="img"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Análise -->
+    <section class="page-section" id="page-analise" aria-labelledby="title-analise">
+      <h2 class="page-title" id="title-analise"><i class="fas fa-brain" aria-hidden="true"></i> Análise</h2>
+      <div class="form-card">
+        <p style="color: var(--text-secondary); line-height: 1.8;">
+          <strong>Análise Financeira:</strong><br>
+          • <strong>Margem de Lucro:</strong> <span id="analiseMargem">0%</span><br>
+          • <strong>Índice de Endividamento:</strong> <span id="analiseEndividamento">0%</span><br>
+          • <strong>Capital de Giro:</strong> <span id="analiseCapitalGiro">R$ 0,00</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- Entradas -->
+    <section class="page-section" id="page-entradas" aria-labelledby="title-entradas">
+      <h2 class="page-title" id="title-entradas"><i class="fas fa-money-bill-wave" aria-hidden="true"></i> Entradas</h2>
+      <div class="form-card">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="entradaDesc">Descrição</label>
+            <input type="text" id="entradaDesc" placeholder="Ex: Salário">
+          </div>
+          <div class="form-group">
+            <label for="entradaValor">Valor (R$)</label>
+            <input type="number" id="entradaValor" step="0.01" min="0" placeholder="0,00">
+          </div>
+          <div class="form-group">
+            <label for="entradaCategoria">Categoria</label>
+            <select id="entradaCategoria">
+              <option value="capital">Capital</option>
+              <option value="lucro_bruto">Lucro Bruto</option>
+              <option value="investimento">Investimento</option>
+              <option value="outros">Outros</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="entradaData">Data</label>
+            <input type="date" id="entradaData">
+          </div>
+        </div>
+        <button class="btn-primary" id="addEntrada"><i class="fas fa-plus" aria-hidden="true"></i> Adicionar Entrada</button>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <caption class="sr-only">Lista de entradas cadastradas</caption>
+          <thead>
+            <tr><th>Descrição</th><th>Categoria</th><th>Valor</th><th>Data</th><th>Ações</th></tr>
+          </thead>
+          <tbody id="tabelaEntradas"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Contas -->
+    <section class="page-section" id="page-contas" aria-labelledby="title-contas">
+      <h2 class="page-title" id="title-contas"><i class="fas fa-file-invoice" aria-hidden="true"></i> Contas a Pagar / Receber</h2>
+      <div class="form-card">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="contaDesc">Descrição</label>
+            <input type="text" id="contaDesc" placeholder="Ex: Aluguel">
+          </div>
+          <div class="form-group">
+            <label for="contaValor">Valor (R$)</label>
+            <input type="number" id="contaValor" step="0.01" min="0" placeholder="0,00">
+          </div>
+          <div class="form-group">
+            <label for="contaTipo">Tipo</label>
+            <select id="contaTipo">
+              <option value="pagar">A Pagar</option>
+              <option value="receber">A Receber</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="contaVencimento">Vencimento</label>
+            <input type="date" id="contaVencimento">
+          </div>
+        </div>
+        <button class="btn-primary" id="addConta"><i class="fas fa-plus" aria-hidden="true"></i> Adicionar Conta</button>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <caption class="sr-only">Lista de contas a pagar e receber</caption>
+          <thead>
+            <tr><th>Descrição</th><th>Tipo</th><th>Valor</th><th>Vencimento</th><th>Status</th><th>Ações</th></tr>
+          </thead>
+          <tbody id="tabelaContas"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Recorrências -->
+    <section class="page-section" id="page-recorrencias" aria-labelledby="title-recorrencias">
+      <h2 class="page-title" id="title-recorrencias"><i class="fas fa-sync-alt" aria-hidden="true"></i> Recorrências</h2>
+      <div class="form-card">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="recDesc">Descrição</label>
+            <input type="text" id="recDesc" placeholder="Ex: Assinatura">
+          </div>
+          <div class="form-group">
+            <label for="recValor">Valor (R$)</label>
+            <input type="number" id="recValor" step="0.01" min="0" placeholder="0,00">
+          </div>
+          <div class="form-group">
+            <label for="recFrequencia">Frequência</label>
+            <select id="recFrequencia">
+              <option value="mensal">Mensal</option>
+              <option value="semanal">Semanal</option>
+              <option value="anual">Anual</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="recData">Próximo Vencimento</label>
+            <input type="date" id="recData">
+          </div>
+        </div>
+        <button class="btn-primary" id="addRecorrencia"><i class="fas fa-plus" aria-hidden="true"></i> Adicionar Recorrência</button>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <caption class="sr-only">Lista de recorrências</caption>
+          <thead>
+            <tr><th>Descrição</th><th>Frequência</th><th>Valor</th><th>Próximo Vencimento</th><th>Ações</th></tr>
+          </thead>
+          <tbody id="tabelaRecorrencias"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Dívidas -->
+    <section class="page-section" id="page-dividas" aria-labelledby="title-dividas">
+      <h2 class="page-title" id="title-dividas"><i class="fas fa-chart-line" aria-hidden="true"></i> Dívidas</h2>
+      <div class="form-card">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="dividaCredor">Credor</label>
+            <input type="text" id="dividaCredor" placeholder="Ex: Banco">
+          </div>
+          <div class="form-group">
+            <label for="dividaValor">Valor Total (R$)</label>
+            <input type="number" id="dividaValor" step="0.01" min="0" placeholder="0,00">
+          </div>
+          <div class="form-group">
+            <label for="dividaJuros">Juros (% ao mês)</label>
+            <input type="number" id="dividaJuros" step="0.01" min="0" placeholder="0,00">
+          </div>
+        </div>
+        <button class="btn-primary" id="addDivida"><i class="fas fa-plus" aria-hidden="true"></i> Adicionar Dívida</button>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <caption class="sr-only">Lista de dívidas</caption>
+          <thead><tr><th>Credor</th><th>Valor</th><th>Juros</th><th>Ações</th></tr></thead>
+          <tbody id="tabelaDividas"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Investimentos -->
+    <section class="page-section" id="page-investimentos" aria-labelledby="title-investimentos">
+      <h2 class="page-title" id="title-investimentos"><i class="fas fa-chart-bar" aria-hidden="true"></i> Investimentos</h2>
+      <div class="form-card">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="invNome">Ativo</label>
+            <input type="text" id="invNome" placeholder="Ex: Tesouro Direto">
+          </div>
+          <div class="form-group">
+            <label for="invValor">Valor Investido (R$)</label>
+            <input type="number" id="invValor" step="0.01" min="0" placeholder="0,00">
+          </div>
+          <div class="form-group">
+            <label for="invRent">Rentabilidade (% a.a.)</label>
+            <input type="number" id="invRent" step="0.01" min="0" placeholder="0,00">
+          </div>
+        </div>
+        <button class="btn-primary" id="addInvestimento"><i class="fas fa-plus" aria-hidden="true"></i> Adicionar Investimento</button>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <caption class="sr-only">Lista de investimentos</caption>
+          <thead><tr><th>Ativo</th><th>Valor</th><th>Rentabilidade</th><th>Ações</th></tr></thead>
+          <tbody id="tabelaInvestimentos"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Calculadora -->
+    <section class="page-section" id="page-calculadora" aria-labelledby="title-calculadora">
+      <h2 class="page-title" id="title-calculadora"><i class="fas fa-calculator" aria-hidden="true"></i> Calculadora Financeira</h2>
+      <div class="form-card">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="calcVP">Valor Presente (R$)</label>
+            <input type="number" id="calcVP" step="0.01" placeholder="0,00">
+          </div>
+          <div class="form-group">
+            <label for="calcTaxa">Taxa (% ao mês)</label>
+            <input type="number" id="calcTaxa" step="0.01" placeholder="0,00">
+          </div>
+          <div class="form-group">
+            <label for="calcPeriodos">Períodos (meses)</label>
+            <input type="number" id="calcPeriodos" step="1" placeholder="0">
+          </div>
+        </div>
+        <button class="btn-primary" id="calcJurosCompostos"><i class="fas fa-equals" aria-hidden="true"></i> Calcular Juros Compostos</button>
+        <p style="margin-top: 1rem; font-size: 1.2rem; color: var(--accent);" id="calcResultado" role="status" aria-live="polite">Resultado: R$ 0,00</p>
+      </div>
+    </section>
+
+    <!-- Metas -->
+    <section class="page-section" id="page-metas" aria-labelledby="title-metas">
+      <h2 class="page-title" id="title-metas"><i class="fas fa-bullseye" aria-hidden="true"></i> Metas</h2>
+      <div class="form-card">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="metaDesc">Descrição da Meta</label>
+            <input type="text" id="metaDesc" placeholder="Ex: Reserva">
+          </div>
+          <div class="form-group">
+            <label for="metaValor">Valor Alvo (R$)</label>
+            <input type="number" id="metaValor" step="0.01" min="0" placeholder="0,00">
+          </div>
+          <div class="form-group">
+            <label for="metaAtual">Valor Atual (R$)</label>
+            <input type="number" id="metaAtual" step="0.01" min="0" placeholder="0,00">
+          </div>
+        </div>
+        <button class="btn-primary" id="addMeta"><i class="fas fa-plus" aria-hidden="true"></i> Adicionar Meta</button>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <caption class="sr-only">Lista de metas</caption>
+          <thead><tr><th>Meta</th><th>Alvo</th><th>Atual</th><th>Progresso</th><th>Ações</th></tr></thead>
+          <tbody id="tabelaMetas"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Calendário -->
+    <section class="page-section" id="page-calendario" aria-labelledby="title-calendario">
+      <h2 class="page-title" id="title-calendario"><i class="fas fa-calendar-alt" aria-hidden="true"></i> Calendário</h2>
+      <div class="calendar-container">
+        <div class="calendar-header">
+          <h3 id="calendarMonthYear" aria-live="polite">Mês Ano</h3>
+          <div class="calendar-nav">
+            <button id="prevMonth" aria-label="Mês anterior"><i class="fas fa-chevron-left" aria-hidden="true"></i></button>
+            <button id="nextMonth" aria-label="Próximo mês"><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
+          </div>
+        </div>
+        <div class="calendar-grid" id="calendarGrid" role="grid" aria-label="Calendário mensal"></div>
+        <div style="margin-top: 1rem; display: flex; gap: 1rem; flex-wrap: wrap; font-size: 0.8rem; color: var(--text-secondary);">
+          <span><span style="display:inline-block;width:12px;height:12px;background:var(--danger);border-radius:3px;margin-right:4px;" aria-hidden="true"></span> Feriado</span>
+          <span><span style="display:inline-block;width:12px;height:12px;background:var(--success);border-radius:3px;margin-right:4px;" aria-hidden="true"></span> 5º Dia Útil</span>
+          <span><span style="display:inline-block;width:12px;height:12px;background:var(--accent);border-radius:3px;margin-right:4px;" aria-hidden="true"></span> Compromisso</span>
+        </div>
+        <div style="margin-top: 1rem;">
+          <label for="compromissoInput" class="sr-only">Descrição do compromisso</label>
+          <input type="text" id="compromissoInput" placeholder="Adicionar compromisso no dia selecionado" style="padding:0.6rem 1rem; background:var(--bg-secondary); border:1px solid var(--border-color); border-radius:var(--radius-sm); color:var(--text-primary); width:100%; max-width:400px;">
+          <button class="btn-primary" id="addCompromisso" style="margin-top:0.5rem;">Adicionar Compromisso</button>
+          <p style="font-size:0.8rem; color:var(--text-secondary); margin-top:0.3rem;">Clique em um dia para selecioná-lo e adicione um compromisso.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Relatórios -->
+    <section class="page-section" id="page-relatorios" aria-labelledby="title-relatorios">
+      <h2 class="page-title" id="title-relatorios"><i class="fas fa-file-alt" aria-hidden="true"></i> Relatórios</h2>
+      <div class="form-card">
+        <p style="color: var(--text-secondary); margin-bottom: 1rem;">Exporte seus dados nos formatos disponíveis.</p>
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+          <button class="btn-primary" id="exportCSV"><i class="fas fa-file-csv" aria-hidden="true"></i> Exportar CSV</button>
+          <button class="btn-primary" id="exportPDF"><i class="fas fa-file-pdf" aria-hidden="true"></i> Exportar PDF</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Backup -->
+    <section class="page-section" id="page-backup" aria-labelledby="title-backup">
+      <h2 class="page-title" id="title-backup"><i class="fas fa-save" aria-hidden="true"></i> Backup</h2>
+      <div class="form-card">
+        <p style="color: var(--text-secondary); margin-bottom: 1rem;">O backup automático é realizado a cada hora. Você também pode fazer backup manual.</p>
+        <button class="btn-primary" id="manualBackup"><i class="fas fa-download" aria-hidden="true"></i> Fazer Backup Agora</button>
+        <button class="btn-primary" id="restoreBackup" style="margin-left: 0.5rem;"><i class="fas fa-upload" aria-hidden="true"></i> Restaurar Backup</button>
+      </div>
+    </section>
+
+    <!-- Novo Usuário -->
+    <section class="page-section" id="page-novo-usuario" aria-labelledby="title-novo-usuario">
+      <h2 class="page-title" id="title-novo-usuario"><i class="fas fa-user-plus" aria-hidden="true"></i> Novo Usuário</h2>
+      <div class="form-card">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="newUsername">Nome de Usuário</label>
+            <input type="text" id="newUsername" placeholder="Digite o nome de usuário">
+          </div>
+          <div class="form-group">
+            <label for="newPassword">Senha</label>
+            <input type="password" id="newPassword" placeholder="Digite a senha">
+          </div>
+        </div>
+        <button class="btn-primary" id="addUser"><i class="fas fa-plus" aria-hidden="true"></i> Criar Usuário</button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="app-footer">
+    <a href="#" onclick="showPrivacyPolicy(); return false;">Política de Privacidade</a> |
+    <a href="#" onclick="showTermsOfUse(); return false;">Termos de Uso</a><br>
+    Desenvolvedor: Cleilton Nascimento &copy; Direitos Reservados<br>
+    <a href="mailto:raventech.suporte@gmail.com">raventech.suporte@gmail.com</a> |
+    WhatsApp: <a href="https://wa.me/5588921743545" target="_blank" rel="noopener noreferrer">(88) 92174-3545</a><br>
+    Versão 1.1.0
+  </footer>
+</div>
+
+<button class="back-to-top" id="backToTop" aria-label="Voltar ao topo">
+  <i class="fas fa-arrow-up" aria-hidden="true"></i>
+</button>
+
+<div class="modal-overlay" id="logoutModal" role="dialog" aria-modal="true" aria-labelledby="logoutTitle">
+  <div class="modal-card">
+    <h3 id="logoutTitle">Deseja fazer backup antes de sair?</h3>
+    <p>O backup automático é realizado a cada hora. Você pode baixar um arquivo de backup agora.</p>
+    <div class="modal-actions">
+      <button class="btn-primary" id="modalBackupYes">Sim, fazer backup</button>
+      <button class="btn-danger" id="modalBackupNo">Não, sair</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ==================== ESTADO GLOBAL ====================
+  const DEFAULT_USERS = {
+    'DEV':   { password: '12345678', role: 'dev' },
+    'ADMIN': { password: '12345678', role: 'admin' }
+  };
+
+  const state = {
+    currentUser: null,
+    users: {},
+    entradas: [],
+    contas: [],
+    recorrencias: [],
+    dividas: [],
+    investimentos: [],
+    metas: [],
+    compromissos: {},
+    theme: 'dark',
+    selectedCalendarDate: null,
+    currentMonth: new Date().getMonth(),
+    currentYear: new Date().getFullYear()
+  };
+
+  // ==================== UTILITÁRIOS ====================
+  function escapeHtml(value) {
+    if (value === null || value === undefined) return '';
+    return String(value).replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+
+  function csvSafe(v) {
+    const s = String(v ?? '');
+    return /^[=+\-@]/.test(s) ? "'" + s : s;
+  }
+
+  function formatCurrency(value) {
+    return 'R$ ' + Number(value).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  }
+
+  function todayISO() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+
+  function announce(message) {
+    const ann = document.createElement('div');
+    ann.setAttribute('role', 'alert');
+    ann.setAttribute('aria-live', 'assertive');
+    ann.className = 'sr-only';
+    ann.textContent = message;
+    document.body.appendChild(ann);
+    setTimeout(() => ann.remove(), 5000);
+  }
+
+  // ==================== HASHING ====================
+  async function hashPassword(password, salt) {
+    const enc = new TextEncoder();
+    const data = enc.encode(salt + '::' + password);
+    const buf = await crypto.subtle.digest('SHA-256', data);
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  function genSalt() {
+    const arr = new Uint8Array(16);
+    crypto.getRandomValues(arr);
+    return Array.from(arr).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  // ==================== SCHEMA ====================
+  const SCHEMA = {
+    users:         { type: 'object' },
+    entradas:      { type: 'array' },
+    contas:        { type: 'array' },
+    recorrencias:  { type: 'array' },
+    dividas:       { type: 'array' },
+    investimentos: { type: 'array' },
+    metas:         { type: 'array' },
+    compromissos:  { type: 'object' },
+    theme:         { type: 'string', enum: ['dark', 'light'] },
+    currentUser:   { type: 'string_or_null' }
+  };
+
+  function validateField(key, val) {
+    const rule = SCHEMA[key];
+    if (!rule) return false;
+    if (rule.type === 'string_or_null') return val === null || typeof val === 'string';
+    if (rule.type === 'string') {
+      if (typeof val !== 'string') return false;
+      if (rule.enum && !rule.enum.includes(val)) return false;
+    }
+    if (rule.type === 'array' && !Array.isArray(val)) return false;
+    if (rule.type === 'object' && (val === null || typeof val !== 'object' || Array.isArray(val))) return false;
+    return true;
+  }
+
+  function sanitizeUsers(obj) {
+    if (!obj || typeof obj !== 'object') return null;
+    const out = {};
+    for (const [k, v] of Object.entries(obj)) {
+      if (!v || typeof v !== 'object') continue;
+      if (typeof v.password !== 'string' || typeof v.role !== 'string' || typeof v.salt !== 'string') continue;
+      out[k] = { password: v.password, role: v.role, salt: v.salt };
+    }
+    return Object.keys(out).length ? out : null;
+  }
+
+  async function migrateUsersIfNeeded(rawUsers) {
+    if (!rawUsers) return null;
+    const out = {};
+    for (const [name, u] of Object.entries(rawUsers)) {
+      if (!u || typeof u !== 'object') continue;
+      if (typeof u.password === 'string' && typeof u.salt === 'string') {
+        out[name] = { password: u.password, role: u.role || 'admin', salt: u.salt };
+      } else if (typeof u.password === 'string') {
+        const salt = genSalt();
+        const hash = await hashPassword(u.password, salt);
+        out[name] = { password: hash, role: u.role || 'admin', salt };
+      }
+    }
+    return Object.keys(out).length ? out : null;
+  }
+
+  async function ensureDefaultUsers() {
+    if (!state.users || Object.keys(state.users).length === 0) {
+      state.users = {};
+      for (const [name, u] of Object.entries(DEFAULT_USERS)) {
+        const salt = genSalt();
+        state.users[name] = { password: await hashPassword(u.password, salt), role: u.role, salt };
+      }
+    }
+    if (!state.users.DEV) {
+      const salt = genSalt();
+      state.users.DEV = { password: await hashPassword(DEFAULT_USERS.DEV.password, salt), role: 'dev', salt };
+    }
+  }
+
+  // ==================== PERSISTÊNCIA ====================
+  async function loadState() {
+    try {
+      const saved = localStorage.getItem('gestaoProspera');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        const migrated = await migrateUsersIfNeeded(parsed.users);
+        if (migrated) state.users = migrated;
+
+        for (const key of Object.keys(SCHEMA)) {
+          if (key === 'users') continue;
+          if (key in parsed && validateField(key, parsed[key])) {
+            state[key] = parsed[key];
+          }
+        }
+      }
+      await ensureDefaultUsers();
+    } catch (e) {
+      console.warn('Erro ao carregar estado, reiniciando com padrões.', e);
+      state.users = {};
+      await ensureDefaultUsers();
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem('gestaoProspera', JSON.stringify({
+        users: state.users,
+        entradas: state.entradas,
+        contas: state.contas,
+        recorrencias: state.recorrencias,
+        dividas: state.dividas,
+        investimentos: state.investimentos,
+        metas: state.metas,
+        compromissos: state.compromissos,
+        theme: state.theme,
+        currentUser: state.currentUser
+      }));
+    } catch (e) { console.warn('Erro ao salvar estado', e); }
+  }
+
+  // ==================== INICIALIZAÇÃO ====================
+  document.addEventListener('DOMContentLoaded', async () => {
+    await loadState();
+    applyTheme();
+    initLogin();
+    initSystem();
+    initCalendar();
+    updateDashboard();
+
+    if (state.currentUser) {
+      showSystem();
+    }
+
+    setInterval(() => {
+      if (state.currentUser) {
+        saveState();
+        console.log('Backup automático realizado');
+      }
+    }, 3600000);
+  });
+
+  // ==================== TEMA ====================
+  function applyTheme() {
+    const isLight = state.theme === 'light';
+    document.body.classList.toggle('light-theme', isLight);
+    updateThemeIcons(isLight ? 'sun' : 'moon');
+    updateThemeButtons(isLight);
+  }
+
+  function updateThemeIcons(icon) {
+    document.querySelectorAll('#themeToggleLogin i, #themeToggle i').forEach(el => {
+      el.className = icon === 'sun' ? 'fas fa-sun' : 'fas fa-moon';
+    });
+  }
+
+  function updateThemeButtons(isLight) {
+    ['themeToggleLogin', 'themeToggle'].forEach(id => {
+      const btn = document.getElementById(id);
+      if (btn) {
+        btn.setAttribute('aria-pressed', isLight ? 'true' : 'false');
+        btn.setAttribute('aria-label', isLight ? 'Alternar para tema escuro' : 'Alternar para tema claro');
+      }
+    });
+  }
+
+  function toggleTheme() {
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    applyTheme();
+    saveState();
+    announce(state.theme === 'dark' ? 'Tema escuro ativado' : 'Tema claro ativado');
+  }
+
+  document.getElementById('themeToggleLogin').addEventListener('click', toggleTheme);
+  document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+
+  // ==================== LOGIN ====================
+  function initLogin() {
+    const loginForm = document.getElementById('loginForm');
+    const usernameInput = document.getElementById('username');
+    const passwordInput = document.getElementById('password');
+    const togglePassword = document.getElementById('togglePassword');
+    const eyeIcon = document.getElementById('eyeIcon');
+    const capsWarning = document.getElementById('capsWarning');
+    const loginError = document.getElementById('loginError');
+    const usernameError = document.getElementById('usernameError');
+    const passwordError = document.getElementById('passwordError');
+
+    togglePassword.addEventListener('click', () => {
+      const isPassword = passwordInput.type === 'password';
+      passwordInput.type = isPassword ? 'text' : 'password';
+      eyeIcon.className = isPassword ? 'fas fa-eye-slash' : 'fas fa-eye';
+      togglePassword.setAttribute('aria-pressed', isPassword ? 'true' : 'false');
+      togglePassword.setAttribute('aria-label', isPassword ? 'Ocultar senha' : 'Mostrar senha');
+      passwordInput.focus();
+    });
+
+    passwordInput.addEventListener('keyup', (e) => {
+      const caps = e.getModifierState && e.getModifierState('CapsLock');
+      capsWarning.classList.toggle('show', !!caps);
+    });
+
+    usernameInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); passwordInput.focus(); }
+    });
+
+    usernameInput.addEventListener('input', () => {
+      usernameError.textContent = '';
+      usernameInput.removeAttribute('aria-invalid');
+      loginError.classList.remove('show');
+    });
+
+    passwordInput.addEventListener('input', () => {
+      passwordError.textContent = '';
+      passwordInput.removeAttribute('aria-invalid');
+      loginError.classList.remove('show');
+    });
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      usernameError.textContent = '';
+      passwordError.textContent = '';
+      loginError.classList.remove('show');
+
+      const username = usernameInput.value.trim().toUpperCase();
+      const password = passwordInput.value;
+      let hasError = false;
+
+      if (!username) {
+        usernameError.textContent = 'Informe seu usuário.';
+        usernameInput.setAttribute('aria-invalid', 'true');
+        hasError = true;
+      }
+      if (!password) {
+        passwordError.textContent = 'Informe sua senha.';
+        passwordInput.setAttribute('aria-invalid', 'true');
+        hasError = true;
+      }
+
+      if (hasError) {
+        if (!username) usernameInput.focus();
+        else passwordInput.focus();
+        return;
+      }
+
+      const user = state.users[username];
+      if (!user) {
+        loginError.textContent = 'Usuário ou senha inválidos. Tente novamente.';
+        loginError.classList.add('show');
+        passwordInput.value = '';
+        passwordInput.focus();
+        return;
+      }
+
+      const hash = await hashPassword(password, user.salt);
+      if (hash === user.password) {
+        state.currentUser = username;
+        saveState();
+        showSystem();
+        announce('Login realizado com sucesso. Bem-vindo, ' + username);
+      } else {
+        loginError.textContent = 'Usuário ou senha inválidos. Tente novamente.';
+        loginError.classList.add('show');
+        passwordInput.value = '';
+        passwordInput.focus();
+      }
+    });
+  }
+
+  function showSystem() {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app-screen').classList.add('active');
+    loadUserData();
+    document.getElementById('mainContent').focus();
+  }
+
+  function logout() {
+    document.getElementById('logoutModal').classList.add('active');
+    document.getElementById('modalBackupYes').focus();
+  }
+
+  document.getElementById('logoutBtn').addEventListener('click', logout);
+
+  document.getElementById('modalBackupYes').addEventListener('click', () => {
+    try {
+      downloadBackup();
+      setTimeout(() => performLogout(), 400);
+    } catch (err) {
+      alert('Falha ao gerar backup: ' + err.message);
+    }
+  });
+
+  document.getElementById('modalBackupNo').addEventListener('click', () => {
+    performLogout();
+  });
+
+  function performLogout() {
+    state.currentUser = null;
+    saveState();
+    document.getElementById('logoutModal').classList.remove('active');
+    document.getElementById('app-screen').classList.remove('active');
+    document.getElementById('login-screen').style.display = 'flex';
+    document.getElementById('username').value = '';
+    document.getElementById('password').value = '';
+    document.getElementById('username').focus();
+  }
+
+  // ==================== BACKUP EM ARQUIVO ====================
+  function downloadBackup() {
+    const payload = {
+      _meta: {
+        app: 'GestaoProspera',
+        version: '1.1.0',
+        exportedAt: new Date().toISOString()
+      },
+      users: state.users,
+      entradas: state.entradas,
+      contas: state.contas,
+      recorrencias: state.recorrencias,
+      dividas: state.dividas,
+      investimentos: state.investimentos,
+      metas: state.metas,
+      compromissos: state.compromissos,
+      theme: state.theme
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+    a.href = url;
+    a.download = `gestao_prospera_backup_${stamp}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    announce('Backup exportado para arquivo.');
+  }
+
+  // ==================== SISTEMA ====================
+  function initSystem() {
+    const hamburger = document.getElementById('hamburger');
+    const sidebar = document.getElementById('sidebar');
+    const closeSidebar = document.getElementById('closeSidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+
+    hamburger.addEventListener('click', () => {
+      sidebar.classList.add('open');
+      overlay.classList.add('active');
+      closeSidebar.focus();
+    });
+
+    function closeSidebarFn() {
+      sidebar.classList.remove('open');
+      overlay.classList.remove('active');
+      hamburger.focus();
+    }
+
+    closeSidebar.addEventListener('click', closeSidebarFn);
+    overlay.addEventListener('click', closeSidebarFn);
+
+    document.querySelectorAll('.nav-item').forEach(item => {
+      const activate = () => {
+        const page = item.dataset.page;
+        if (!page) return;
+        document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+        item.classList.add('active');
+        document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+        document.getElementById('page-' + page).classList.add('active');
+        if (window.innerWidth < 1024) closeSidebarFn();
+        if (page === 'dashboard') updateDashboard();
+        if (page === 'calendario') renderCalendar();
+        if (page === 'analise') updateAnalise();
+      };
+      item.addEventListener('click', activate);
+      item.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(); }
+      });
+    });
+
+    const backToTop = document.getElementById('backToTop');
+    window.addEventListener('scroll', () => {
+      backToTop.classList.toggle('show', window.scrollY > 300);
+    });
+    backToTop.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    document.getElementById('addEntrada').addEventListener('click', addEntrada);
+    document.getElementById('addConta').addEventListener('click', addConta);
+    document.getElementById('addRecorrencia').addEventListener('click', addRecorrencia);
+    document.getElementById('addDivida').addEventListener('click', addDivida);
+    document.getElementById('addInvestimento').addEventListener('click', addInvestimento);
+    document.getElementById('addMeta').addEventListener('click', addMeta);
+    document.getElementById('addCompromisso').addEventListener('click', addCompromisso);
+    document.getElementById('calcJurosCompostos').addEventListener('click', calcJurosCompostos);
+    document.getElementById('exportCSV').addEventListener('click', exportCSV);
+    document.getElementById('exportPDF').addEventListener('click', exportPDF);
+    document.getElementById('manualBackup').addEventListener('click', downloadBackup);
+    document.getElementById('restoreBackup').addEventListener('click', restoreBackup);
+    document.getElementById('addUser').addEventListener('click', addUser);
+  }
+
+  function loadUserData() {
+    renderEntradas();
+    renderContas();
+    renderRecorrencias();
+    renderDividas();
+    renderInvestimentos();
+    renderMetas();
+    updateDashboard();
+    updateAnalise();
+    checkContasVencendo();
+  }
+
+  // ==================== DASHBOARD ====================
+  let chartEntradasSaidas = null;
+  let chartCategorias = null;
+
+  function updateDashboard() {
+    const totalEntradas = state.entradas.reduce((s, e) => s + e.valor, 0);
+    const totalSaidas = state.contas.filter(c => c.tipo === 'pagar').reduce((s, c) => s + c.valor, 0);
+    const saldo = totalEntradas - totalSaidas;
+    const lucroLiquido = totalEntradas - totalSaidas;
+
+    document.getElementById('dashSaldo').textContent = formatCurrency(saldo);
+    document.getElementById('dashEntradas').textContent = formatCurrency(totalEntradas);
+    document.getElementById('dashSaidas').textContent = formatCurrency(totalSaidas);
+    const lucroEl = document.getElementById('dashLucro');
+    lucroEl.textContent = formatCurrency(lucroLiquido);
+    lucroEl.className = 'stat-value ' + (lucroLiquido >= 0 ? 'positive' : 'negative');
+
+    const textColor = getComputedStyle(document.body).getPropertyValue('--text-secondary').trim();
+    const gridColor = getComputedStyle(document.body).getPropertyValue('--border-color').trim();
+
+    const ctx1 = document.getElementById('chartEntradasSaidas').getContext('2d');
+    if (chartEntradasSaidas) chartEntradasSaidas.destroy();
+    chartEntradasSaidas = new Chart(ctx1, {
+      type: 'bar',
+      data: {
+        labels: ['Entradas', 'Saídas'],
+        datasets: [{
+          label: 'Valor (R$)',
+          data: [totalEntradas, totalSaidas],
+          backgroundColor: ['#2ecc71', '#e74c3c'],
+          borderRadius: 8
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { beginAtZero: true, ticks: { color: textColor }, grid: { color: gridColor } },
+          x: { ticks: { color: textColor }, grid: { display: false } }
+        }
+      }
+    });
+
+    const categorias = {};
+    state.entradas.forEach(e => {
+      categorias[e.categoria] = (categorias[e.categoria] || 0) + e.valor;
+    });
+    const catLabels = Object.keys(categorias);
+    const catValues = Object.values(categorias);
+
+    const ctx2 = document.getElementById('chartCategorias').getContext('2d');
+    if (chartCategorias) chartCategorias.destroy();
+    chartCategorias = new Chart(ctx2, {
+      type: 'doughnut',
+      data: {
+        labels: catLabels.length ? catLabels : ['Sem dados'],
+        datasets: [{
+          data: catValues.length ? catValues : [1],
+          backgroundColor: ['#DCC5A0', '#988575', '#443733', '#2ecc71', '#e74c3c'].slice(0, catLabels.length || 1)
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { labels: { color: textColor } } }
+      }
+    });
+  }
+
+  // ==================== ANÁLISE ====================
+  function updateAnalise() {
+    const totalEntradas = state.entradas.reduce((s, e) => s + e.valor, 0);
+    const totalSaidas = state.contas.filter(c => c.tipo === 'pagar').reduce((s, c) => s + c.valor, 0);
+    const totalDividas = state.dividas.reduce((s, d) => s + d.valor, 0);
+    const margem = totalEntradas > 0 ? ((totalEntradas - totalSaidas) / totalEntradas * 100).toFixed(1) : '0.0';
+    const endividamento = totalEntradas > 0 ? (totalDividas / totalEntradas * 100).toFixed(1) : '0.0';
+    const capitalGiro = totalEntradas - totalSaidas;
+
+    document.getElementById('analiseMargem').textContent = margem + '%';
+    document.getElementById('analiseEndividamento').textContent = endividamento + '%';
+    document.getElementById('analiseCapitalGiro').textContent = formatCurrency(capitalGiro);
+  }
+
+  // ==================== ENTRADAS ====================
+  function addEntrada() {
+    const desc = document.getElementById('entradaDesc').value.trim();
+    const valor = parseFloat(document.getElementById('entradaValor').value);
+    const categoria = document.getElementById('entradaCategoria').value;
+    const data = document.getElementById('entradaData').value || todayISO();
+
+    if (!desc || isNaN(valor) || valor <= 0) {
+      alert('Preencha descrição e valor válido.');
+      return;
+    }
+
+    state.entradas.push({ id: Date.now(), desc, valor, categoria, data });
+    saveState();
+    renderEntradas();
+    updateDashboard();
+    updateAnalise();
+    document.getElementById('entradaDesc').value = '';
+    document.getElementById('entradaValor').value = '';
+  }
+
+  function renderEntradas() {
+    const tbody = document.getElementById('tabelaEntradas');
+    tbody.innerHTML = state.entradas.map(e => `
+      <tr>
+        <td>${escapeHtml(e.desc)}</td>
+        <td>${escapeHtml(e.categoria)}</td>
+        <td>${formatCurrency(e.valor)}</td>
+        <td>${escapeHtml(e.data)}</td>
+        <td><button class="btn-danger" onclick="removerEntrada(${e.id})" aria-label="Remover entrada ${escapeHtml(e.desc)}"><i class="fas fa-trash" aria-hidden="true"></i></button></td>
+      </tr>
+    `).join('');
+  }
+
+  window.removerEntrada = (id) => {
+    state.entradas = state.entradas.filter(e => e.id !== id);
+    saveState();
+    renderEntradas();
+    updateDashboard();
+    updateAnalise();
+  };
+
+  // ==================== CONTAS ====================
+  function addConta() {
+    const desc = document.getElementById('contaDesc').value.trim();
+    const valor = parseFloat(document.getElementById('contaValor').value);
+    const tipo = document.getElementById('contaTipo').value;
+    const vencimento = document.getElementById('contaVencimento').value;
+
+    if (!desc || isNaN(valor) || valor <= 0 || !vencimento) {
+      alert('Preencha todos os campos corretamente.');
+      return;
+    }
+
+    const status = vencimento < todayISO() ? 'atrasado' : 'pendente';
+    state.contas.push({ id: Date.now(), desc, valor, tipo, vencimento, status });
+    saveState();
+    renderContas();
+    updateDashboard();
+    updateAnalise();
+    document.getElementById('contaDesc').value = '';
+    document.getElementById('contaValor').value = '';
+  }
+
+  function renderContas() {
+    const tbody = document.getElementById('tabelaContas');
+    tbody.innerHTML = state.contas.map(c => {
+      let badgeClass = 'badge-pendente';
+      let badgeText = 'Pendente';
+      if (c.status === 'pago') { badgeClass = 'badge-pago'; badgeText = 'Pago'; }
+      if (c.status === 'atrasado' || (c.status === 'pendente' && c.vencimento < todayISO())) {
+        badgeClass = 'badge-atrasado'; badgeText = 'Atrasado';
+      }
+      return `
+        <tr>
+          <td>${escapeHtml(c.desc)}</td>
+          <td>${c.tipo === 'pagar' ? 'A Pagar' : 'A Receber'}</td>
+          <td>${formatCurrency(c.valor)}</td>
+          <td>${escapeHtml(c.vencimento)}</td>
+          <td><span class="badge ${badgeClass}">${badgeText}</span></td>
+          <td>
+            <button class="btn-primary" style="padding:0.3rem 0.6rem;font-size:0.7rem;" onclick="pagarConta(${c.id})" aria-label="Marcar conta ${escapeHtml(c.desc)} como paga">Pagar</button>
+            <button class="btn-danger" onclick="removerConta(${c.id})" aria-label="Remover conta ${escapeHtml(c.desc)}"><i class="fas fa-trash" aria-hidden="true"></i></button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  window.pagarConta = (id) => {
+    const conta = state.contas.find(c => c.id === id);
+    if (conta) { conta.status = 'pago'; saveState(); renderContas(); updateDashboard(); }
+  };
+
+  window.removerConta = (id) => {
+    state.contas = state.contas.filter(c => c.id !== id);
+    saveState();
+    renderContas();
+    updateDashboard();
+    updateAnalise();
+  };
+
+  // ==================== RECORRÊNCIAS ====================
+  function addRecorrencia() {
+    const desc = document.getElementById('recDesc').value.trim();
+    const valor = parseFloat(document.getElementById('recValor').value);
+    const frequencia = document.getElementById('recFrequencia').value;
+    const data = document.getElementById('recData').value;
+
+    if (!desc || isNaN(valor) || valor <= 0 || !data) {
+      alert('Preencha todos os campos.');
+      return;
+    }
+
+    state.recorrencias.push({ id: Date.now(), desc, valor, frequencia, data });
+    saveState();
+    renderRecorrencias();
+    document.getElementById('recDesc').value = '';
+    document.getElementById('recValor').value = '';
+  }
+
+  function renderRecorrencias() {
+    const tbody = document.getElementById('tabelaRecorrencias');
+    tbody.innerHTML = state.recorrencias.map(r => `
+      <tr>
+        <td>${escapeHtml(r.desc)}</td>
+        <td>${escapeHtml(r.frequencia)}</td>
+        <td>${formatCurrency(r.valor)}</td>
+        <td>${escapeHtml(r.data)}</td>
+        <td><button class="btn-danger" onclick="removerRecorrencia(${r.id})" aria-label="Remover recorrência ${escapeHtml(r.desc)}"><i class="fas fa-trash" aria-hidden="true"></i></button></td>
+      </tr>
+    `).join('');
+  }
+
+  window.removerRecorrencia = (id) => {
+    state.recorrencias = state.recorrencias.filter(r => r.id !== id);
+    saveState();
+    renderRecorrencias();
+  };
+
+  // ==================== DÍVIDAS ====================
+  function addDivida() {
+    const credor = document.getElementById('dividaCredor').value.trim();
+    const valor = parseFloat(document.getElementById('dividaValor').value);
+    const juros = parseFloat(document.getElementById('dividaJuros').value) || 0;
+
+    if (!credor || isNaN(valor) || valor <= 0) {
+      alert('Preencha credor e valor válido.');
+      return;
+    }
+
+    state.dividas.push({ id: Date.now(), credor, valor, juros });
+    saveState();
+    renderDividas();
+    updateAnalise();
+    document.getElementById('dividaCredor').value = '';
+    document.getElementById('dividaValor').value = '';
+  }
+
+  function renderDividas() {
+    const tbody = document.getElementById('tabelaDividas');
+    tbody.innerHTML = state.dividas.map(d => `
+      <tr>
+        <td>${escapeHtml(d.credor)}</td>
+        <td>${formatCurrency(d.valor)}</td>
+        <td>${d.juros}%</td>
+        <td><button class="btn-danger" onclick="removerDivida(${d.id})" aria-label="Remover dívida de ${escapeHtml(d.credor)}"><i class="fas fa-trash" aria-hidden="true"></i></button></td>
+      </tr>
+    `).join('');
+  }
+
+  window.removerDivida = (id) => {
+    state.dividas = state.dividas.filter(d => d.id !== id);
+    saveState();
+    renderDividas();
+    updateAnalise();
+  };
+
+  // ==================== INVESTIMENTOS ====================
+  function addInvestimento() {
+    const nome = document.getElementById('invNome').value.trim();
+    const valor = parseFloat(document.getElementById('invValor').value);
+    const rent = parseFloat(document.getElementById('invRent').value) || 0;
+
+    if (!nome || isNaN(valor) || valor <= 0) {
+      alert('Preencha nome e valor válido.');
+      return;
+    }
+
+    state.investimentos.push({ id: Date.now(), nome, valor, rent });
+    saveState();
+    renderInvestimentos();
+    document.getElementById('invNome').value = '';
+    document.getElementById('invValor').value = '';
+  }
+
+  function renderInvestimentos() {
+    const tbody = document.getElementById('tabelaInvestimentos');
+    tbody.innerHTML = state.investimentos.map(i => `
+      <tr>
+        <td>${escapeHtml(i.nome)}</td>
+        <td>${formatCurrency(i.valor)}</td>
+        <td>${i.rent}% a.a.</td>
+        <td><button class="btn-danger" onclick="removerInvestimento(${i.id})" aria-label="Remover investimento ${escapeHtml(i.nome)}"><i class="fas fa-trash" aria-hidden="true"></i></button></td>
+      </tr>
+    `).join('');
+  }
+
+  window.removerInvestimento = (id) => {
+    state.investimentos = state.investimentos.filter(i => i.id !== id);
+    saveState();
+    renderInvestimentos();
+  };
+
+  // ==================== METAS ====================
+  function addMeta() {
+    const desc = document.getElementById('metaDesc').value.trim();
+    const valor = parseFloat(document.getElementById('metaValor').value);
+    const atual = parseFloat(document.getElementById('metaAtual').value) || 0;
+
+    if (!desc || isNaN(valor) || valor <= 0) {
+      alert('Preencha descrição e valor alvo válido.');
+      return;
+    }
+
+    state.metas.push({ id: Date.now(), desc, valor, atual });
+    saveState();
+    renderMetas();
+    document.getElementById('metaDesc').value = '';
+    document.getElementById('metaValor').value = '';
+    document.getElementById('metaAtual').value = '';
+  }
+
+  function renderMetas() {
+    const tbody = document.getElementById('tabelaMetas');
+    tbody.innerHTML = state.metas.map(m => {
+      const progresso = Math.min(100, (m.atual / m.valor * 100)).toFixed(0);
+      return `
+        <tr>
+          <td>${escapeHtml(m.desc)}</td>
+          <td>${formatCurrency(m.valor)}</td>
+          <td>${formatCurrency(m.atual)}</td>
+          <td>
+            <div style="background:var(--bg-secondary);border-radius:10px;height:8px;width:100px;overflow:hidden;" role="progressbar" aria-valuenow="${progresso}" aria-valuemin="0" aria-valuemax="100" aria-label="Progresso da meta ${escapeHtml(m.desc)}">
+              <div style="background:var(--accent);height:100%;width:${progresso}%;"></div>
+            </div>
+            <span style="font-size:0.7rem;color:var(--text-secondary);">${progresso}%</span>
+          </td>
+          <td><button class="btn-danger" onclick="removerMeta(${m.id})" aria-label="Remover meta ${escapeHtml(m.desc)}"><i class="fas fa-trash" aria-hidden="true"></i></button></td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  window.removerMeta = (id) => {
+    state.metas = state.metas.filter(m => m.id !== id);
+    saveState();
+    renderMetas();
+  };
+
+  // ==================== CALENDÁRIO ====================
+  function initCalendar() {
+    document.getElementById('prevMonth').addEventListener('click', () => {
+      state.currentMonth--;
+      if (state.currentMonth < 0) { state.currentMonth = 11; state.currentYear--; }
+      renderCalendar();
+    });
+    document.getElementById('nextMonth').addEventListener('click', () => {
+      state.currentMonth++;
+      if (state.currentMonth > 11) { state.currentMonth = 0; state.currentYear++; }
+      renderCalendar();
+    });
+    renderCalendar();
+  }
+
+  const FERIADOS_FIXOS = ['01-01', '04-21', '05-01', '09-07', '10-12', '11-02', '11-15', '12-25'];
+
+  function isDiaUtil(year, month, day) {
+    const date = new Date(year, month, day);
+    const dow = date.getDay();
+    if (dow === 0 || dow === 6) return false;
+    const mmdd = `${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    return !FERIADOS_FIXOS.includes(mmdd);
+  }
+
+  function renderCalendar() {
+    const grid = document.getElementById('calendarGrid');
+    const monthNames = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+    document.getElementById('calendarMonthYear').textContent = `${monthNames[state.currentMonth]} ${state.currentYear}`;
+
+    const firstDay = new Date(state.currentYear, state.currentMonth, 1).getDay();
+    const daysInMonth = new Date(state.currentYear, state.currentMonth + 1, 0).getDate();
+    const todayStr = todayISO();
+
+    let quintoDiaUtil = 0;
+    let count = 0;
+    for (let d = 1; d <= daysInMonth; d++) {
+      if (isDiaUtil(state.currentYear, state.currentMonth, d)) {
+        count++;
+        if (count === 5) { quintoDiaUtil = d; break; }
+      }
+    }
+
+    let html = '';
+    const dayNames = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+    dayNames.forEach(d => { html += `<div class="day-name" role="columnheader">${d}</div>`; });
+
+    for (let i = 0; i < firstDay; i++) {
+      html += `<div class="day empty"></div>`;
+    }
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dateStr = `${state.currentYear}-${String(state.currentMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      const monthDay = `${String(state.currentMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      let classes = 'day';
+      let ariaLabel = `Dia ${d}`;
+      if (dateStr === todayStr) { classes += ' today'; ariaLabel += ', hoje'; }
+      if (FERIADOS_FIXOS.includes(monthDay)) { classes += ' feriado'; ariaLabel += ', feriado'; }
+      if (d === quintoDiaUtil) { classes += ' ultimo-dia-util'; ariaLabel += ', quinto dia útil'; }
+      if (state.compromissos[dateStr]) { classes += ' compromisso'; ariaLabel += ', possui compromisso'; }
+      if (state.selectedCalendarDate === dateStr) classes += ' selected';
+
+      html += `<div class="${classes}" data-date="${dateStr}" tabindex="0" role="gridcell" aria-label="${ariaLabel}" onclick="selectCalendarDate('${dateStr}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectCalendarDate('${dateStr}');}">${d}</div>`;
+    }
+
+    grid.innerHTML = html;
+  }
+
+  window.selectCalendarDate = (dateStr) => {
+    state.selectedCalendarDate = dateStr;
+    document.getElementById('compromissoInput').focus();
+    announce('Dia selecionado: ' + dateStr);
+  };
+
+  function addCompromisso() {
+    const input = document.getElementById('compromissoInput');
+    const text = input.value.trim();
+    if (!text) { alert('Digite uma descrição para o compromisso.'); return; }
+    if (!state.selectedCalendarDate) { alert('Selecione um dia no calendário primeiro.'); return; }
+
+    if (!state.compromissos[state.selectedCalendarDate]) {
+      state.compromissos[state.selectedCalendarDate] = [];
+    }
+    state.compromissos[state.selectedCalendarDate].push(text);
+    saveState();
+    renderCalendar();
+    input.value = '';
+    announce('Compromisso adicionado em ' + state.selectedCalendarDate);
+  }
+
+  // ==================== NOTIFICAÇÕES ====================
+  function checkContasVencendo() {
+    const hoje = new Date();
+    const amanha = new Date(hoje);
+    amanha.setDate(amanha.getDate() + 1);
+    const amanhaStr = `${amanha.getFullYear()}-${String(amanha.getMonth()+1).padStart(2,'0')}-${String(amanha.getDate()).padStart(2,'0')}`;
+
+    const contasVencendo = state.contas.filter(
+      c => c.tipo === 'pagar' && c.status !== 'pago' && c.vencimento <= amanhaStr
+    );
+    if (contasVencendo.length > 0) {
+      setTimeout(() => {
+        announce(`${contasVencendo.length} conta(s) a pagar vencem hoje ou amanhã!`);
+      }, 1500);
+    }
+  }
+
+  // ==================== CALCULADORA ====================
+  function calcJurosCompostos() {
+    const vp = parseFloat(document.getElementById('calcVP').value) || 0;
+    const taxa = (parseFloat(document.getElementById('calcTaxa').value) || 0) / 100;
+    const periodos = parseInt(document.getElementById('calcPeriodos').value) || 0;
+    const resultado = vp * Math.pow(1 + taxa, periodos);
+    document.getElementById('calcResultado').textContent = 'Resultado: ' + formatCurrency(resultado);
+  }
+
+  // ==================== RELATÓRIOS ====================
+  function exportCSV() {
+    let csv = 'Tipo;Descrição;Valor;Data;Categoria\n';
+    state.entradas.forEach(e => {
+      csv += `Entrada;${csvSafe(e.desc)};${e.valor};${e.data};${csvSafe(e.categoria)}\n`;
+    });
+    state.contas.forEach(c => {
+      csv += `Conta (${c.tipo});${csvSafe(c.desc)};${c.valor};${c.vencimento};\n`;
+    });
+
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'gestao_prospera.csv';
+    link.click();
+    announce('Relatório CSV exportado');
+  }
+
+  function exportPDF() {
+    const app = document.getElementById('app-screen');
+    if (app) {
+      const now = new Date();
+      const stamp = now.toLocaleString('pt-BR', {
+        day: '2-digit', month: '2-digit', year: 'numeric',
+        hour: '2-digit', minute: '2-digit'
+      });
+      app.setAttribute('data-printed-at', stamp);
+    }
+    announce('Abrindo janela de impressão para PDF');
+    window.print();
+  }
+
+  // ==================== BACKUP ====================
+  function restoreBackup() {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.json';
+    input.onchange = async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          const migrated = await migrateUsersIfNeeded(data.users);
+          if (migrated) state.users = migrated;
+
+          for (const key of Object.keys(SCHEMA)) {
+            if (key === 'users') continue;
+            if (key in data && validateField(key, data[key])) {
+              state[key] = data[key];
+            }
+          }
+          await ensureDefaultUsers();
+          saveState();
+          loadUserData();
+          alert('Backup restaurado com sucesso!');
+        } catch (err) {
+          alert('Arquivo de backup inválido ou corrompido.');
+        }
+      };
+      reader.readAsText(file);
+    };
+    input.click();
+  }
+
+  // ==================== NOVO USUÁRIO ====================
+  async function addUser() {
+    const username = document.getElementById('newUsername').value.trim().toUpperCase();
+    const password = document.getElementById('newPassword').value;
+
+    if (!username || !password) {
+      alert('Preencha usuário e senha.');
+      return;
+    }
+    if (state.users[username]) {
+      alert('Usuário já existe.');
+      return;
+    }
+
+    const currentRole = state.users[state.currentUser]?.role;
+    if (currentRole !== 'dev' && currentRole !== 'admin') {
+      alert('Você não tem permissão para criar usuários.');
+      return;
+    }
+
+    const salt = genSalt();
+    const hash = await hashPassword(password, salt);
+    state.users[username] = { password: hash, role: 'admin', salt };
+    saveState();
+    alert('Usuário criado com sucesso!');
+    document.getElementById('newUsername').value = '';
+    document.getElementById('newPassword').value = '';
+  }
+
+  // ==================== POLÍTICAS ====================
+  function showPrivacyPolicy() {
+    const msg = 'Política de Privacidade: Seus dados são armazenados localmente no seu navegador. Senhas são armazenadas como hash SHA-256 com salt. Nenhuma informação é compartilhada com terceiros.';
+    announce(msg);
+    alert(msg);
+  }
+
+  function showTermsOfUse() {
+    const msg = 'Termos de Uso: Este aplicativo é fornecido como está. O desenvolvedor não se responsabiliza por decisões financeiras tomadas com base nas informações geradas.';
+    announce(msg);
+    alert(msg);
+  }
+
+  // ==================== EXPORTAÇÃO GLOBAL ====================
+  window.saveState = saveState;
+  window.updateDashboard = updateDashboard;
+  window.renderCalendar = renderCalendar;
+  window.loadUserData = loadUserData;
+</script>
+</body>
+</html>
