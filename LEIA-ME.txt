@@ -1,0 +1,11 @@
+Gestão Próspera - versão PHP
+
+Requisitos: PHP 8.1 ou superior com pdo_sqlite.
+1. Envie o conteúdo desta pasta para o servidor (com HTTPS).
+2. Dê permissão de escrita à pasta "dados".
+3. Abra o site IMEDIATAMENTE e crie o administrador (o primeiro a acessar vira admin).
+4. Trazer seus dados: no app antigo, Backup > baixar arquivo; no novo, Backup > Importar arquivo.
+
+Teste no computador:  php -S localhost:8000   (só para teste)
+Nginx: bloqueie o acesso à pasta /dados (o .htaccess só vale no Apache).
+Faça cópia periódica de dados/gestao.sqlite.
