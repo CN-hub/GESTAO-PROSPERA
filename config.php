@@ -24,3 +24,30 @@ function criarUsuario(string $nome, string $senha): array {
 function usuarioAtual(): ?array {
     return isset($_SESSION['uid']) ? (q('SELECT * FROM usuarios WHERE id=?',[$_SESSION['uid']])->fetch(PDO::FETCH_ASSOC) ?: null) : null;
 }
+
+// Cada backup é um arquivo em dados/backups/<id do usuário>/
+function pastaBackup(int $uid): string {
+    $p=__DIR__.'/dados/backups/'.$uid;
+    if (!is_dir($p) && !mkdir($p,0700,true) && !is_dir($p)) throw new RuntimeException('Sem permissão para criar a pasta de backups.');
+    return $p;
+}
+function gravarBackups(int $uid, string $usuario, array $lista): void {
+    $p=pastaBackup($uid); $manter=[];
+    foreach ($lista as $b) {
+        $id=(int)($b->id??0); if (!$id) continue;
+        $tipo=preg_replace('/[^a-z-]/','',(string)($b->tipo??'auto'));
+        $f=$p.'/'.date('Y-m-d_H-i-s',intdiv($id,1000))."_{$tipo}_{$id}.json";
+        $manter[]=$f;
+        if (is_file($f)) continue;
+        $j=json_encode(['app'=>'gestao-prospera','usuario'=>$usuario]+(array)$b, JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE);
+        if (file_put_contents($f,$j,LOCK_EX)===false) throw new RuntimeException('Não foi possível gravar o backup.');
+    }
+    // remove os excluídos na tela e os que passaram do limite de 24
+    foreach (array_diff(glob($p.'/*.json')?:[],$manter) as $velho) unlink($velho);
+}
+function lerBackups(int $uid): array {
+    $l=[];
+    foreach (glob(pastaBackup($uid).'/*.json')?:[] as $f) { $b=json_decode((string)file_get_contents($f)); if (isset($b->id,$b->data)) $l[]=$b; }
+    usort($l,fn($a,$b)=>$b->id<=>$a->id);
+    return $l;
+}

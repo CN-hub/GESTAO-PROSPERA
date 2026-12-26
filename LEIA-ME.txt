@@ -8,4 +8,5 @@ Requisitos: PHP 8.1 ou superior com pdo_sqlite.
 
 Teste no computador:  php -S localhost:8000   (só para teste)
 Nginx: bloqueie o acesso à pasta /dados (o .htaccess só vale no Apache).
-Faça cópia periódica de dados/gestao.sqlite.
+Backups: ficam em dados/backups/<número do usuário>/, um arquivo .json por backup (guarda os 24 mais recentes).
+Faça cópia periódica de toda a pasta dados.

@@ -14,7 +14,13 @@ switch ($_GET['acao']??'') {
     $v=(int)($in['versao']??0);
     $atual=(int)q('SELECT versao FROM dados WHERE uid=? AND chave=?',[$u['id'],$k])->fetchColumn();
     if ($atual!==$v) sai(['ok'=>false,'msg'=>'Dados alterados em outra aba ou aparelho.'],409);
-    q('INSERT OR REPLACE INTO dados VALUES(?,?,?,?)',[$u['id'],$k,json_encode($in['valor']??null),$v+1]);
+    $valor=json_encode($in['valor']??null);
+    if ($k==="bk:$l") {  // backups vão para arquivos; o banco guarda só a versão
+        try { gravarBackups((int)$u['id'],$u['nome'],(array)(json_decode(file_get_contents('php://input'))->valor??[])); }
+        catch (RuntimeException $e) { sai(['ok'=>false,'msg'=>$e->getMessage()],500); }
+        $valor='null';
+    }
+    q('INSERT OR REPLACE INTO dados VALUES(?,?,?,?)',[$u['id'],$k,$valor,$v+1]);
     sai(['ok'=>true,'versao'=>$v+1]);
   case 'usuarios':
     sai(['ok'=>true,'lista'=>$admin ? q('SELECT nome FROM usuarios ORDER BY id')->fetchAll(PDO::FETCH_COLUMN) : [$u['nome']]]);
